@@ -625,9 +625,9 @@ footer{border-top:1px solid var(--line);background:var(--bg2);padding:32px 0 26p
       Без созвонов и презентаций, если они вам не нужны.</p>
 
     <div class="cta3">
-      <a class="btn btn-solid" id="cta-tg" href="https://t.me/pelzdesign" target="_blank" rel="noopener">Telegram</a>
-      <a class="btn" id="cta-vk" href="https://vk.com/pelzdesign" target="_blank" rel="noopener">ВКонтакте</a>
-      <a class="btn" id="cta-max" href="https://max.ru/pelzdesign" target="_blank" rel="noopener">MAX</a>
+      <a class="btn btn-solid" data-link="tg" href="https://t.me/pelzdesign" target="_blank" rel="noopener">Telegram</a>
+      <a class="btn" data-link="vk" href="https://vk.me/pelz_design" target="_blank" rel="noopener">ВКонтакте</a>
+      <a class="btn" data-link="max" href="https://max.ru/u/f9LHodD0cOLQRjqHdPw6RPLcH3Q8aiFg2shjMbNplaSCVOtZUEBOB0Gu2lY" target="_blank" rel="noopener">MAX</a>
     </div>
 
     <p class="after">
@@ -654,15 +654,14 @@ footer{border-top:1px solid var(--line);background:var(--bg2);padding:32px 0 26p
 
       <div class="fc">
         <h5>Связь</h5>
-        <a href="https://t.me/pelzdesign" target="_blank" rel="noopener">Telegram @pelzdesign</a>
-        <a href="https://vk.com/pelzdesign" target="_blank" rel="noopener">ВКонтакте</a>
-        <a href="https://max.ru/pelzdesign" target="_blank" rel="noopener">MAX</a>
+        <a data-link="tg" href="https://t.me/pelzdesign" target="_blank" rel="noopener">Telegram @pelzdesign</a>
+        <a data-link="vk" href="https://vk.me/pelz_design" target="_blank" rel="noopener">ВКонтакте</a>
+        <a data-link="max" href="https://max.ru/u/f9LHodD0cOLQRjqHdPw6RPLcH3Q8aiFg2shjMbNplaSCVOtZUEBOB0Gu2lY" target="_blank" rel="noopener">MAX</a>
       </div>
 
       <div class="fc">
         <h5>Документ</h5>
-        <span>Подготовлено 1 декабря 2026</span>
-        <span>Для магазина на 8 Марта, 27</span>
+        <span>Подготовлен 1 декабря 2026</span>
         <span>Разбор по открытым данным</span>
       </div>
     </div>
@@ -687,9 +686,9 @@ var CONFIG = {
     phone: '+7 (343) 351-00-88'
   },
   links: {
-    tg:  'https://t.me/pelzdesign',      // проверить
-    vk:  'https://vk.com/pelzdesign',    // проверить: существует ли сообщество
-    max: 'https://max.ru/pelzdesign'     // проверить формат ссылки MAX
+    tg:  'https://t.me/pelzdesign',
+    vk:  'https://vk.me/pelz_design',
+    max: 'https://max.ru/u/f9LHodD0cOLQRjqHdPw6RPLcH3Q8aiFg2shjMbNplaSCVOtZUEBOB0Gu2lY'
   },
   // ⚠ Проверьте перед отправкой: введите запрос в 2ГИС/Картах.
   // Если магазин в топ-10 — поменяйте утверждение на экране 1 (см. README).
@@ -1319,10 +1318,9 @@ var Bot = (function(){
   addEventListener('resize', paint, {passive:true});
   paint();
 
-  var map = {tg:'cta-tg', vk:'cta-vk', max:'cta-max'};
-  Object.keys(map).forEach(function(k){
-    var el = document.getElementById(map[k]);
-    if(el && CONFIG.links[k]) el.href = CONFIG.links[k];
+  document.querySelectorAll('a[data-link]').forEach(function(a){
+    var v = CONFIG.links[a.getAttribute('data-link')];
+    if(v) a.href = v;
   });
   document.querySelectorAll('a[href^="#"]').forEach(function(a){
     a.addEventListener('click', function(e){
