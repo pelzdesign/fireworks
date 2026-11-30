@@ -235,8 +235,19 @@ h1{text-wrap:balance}
 .rc{background:var(--card);border:1px dashed var(--red-line);border-radius:12px;padding:13px;
   align-self:flex-start;width:88%;font-family:var(--mono);font-size:10.5px;animation:pop .32s both}
 .rc .rt{font-family:var(--serif);font-size:16px;color:var(--red-ink);margin-bottom:8px}
-.rl{display:flex;justify-content:space-between;gap:8px;padding:3px 0;color:var(--muted2)}
+.rl{display:flex;justify-content:space-between;gap:8px;padding:3px 0;color:var(--muted2);
+  animation:rowIn .34s cubic-bezier(.4,0,.2,1) both}
 .rl b{color:var(--text);font-weight:400;text-align:right}
+.rc .rl:nth-of-type(2){animation-delay:.07s}
+.rc .rl:nth-of-type(3){animation-delay:.14s}
+.rc .rl:nth-of-type(4){animation-delay:.21s}
+.rc .rl:nth-of-type(5){animation-delay:.28s}
+.rc .rl:nth-of-type(6){animation-delay:.35s}
+.rc .rl:nth-of-type(7){animation-delay:.42s}
+@keyframes rowIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+#fxOverlay{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;
+  z-index:45;opacity:0;transition:opacity .35s ease}
+#fxOverlay.show{opacity:1}
 .typ{align-self:flex-start;background:var(--card);border:1px solid var(--line);
   padding:11px 14px;border-radius:12px;border-bottom-left-radius:3px;display:flex;gap:4px}
 .typ i{width:4px;height:4px;background:var(--muted2);border-radius:50%;animation:blink 1.3s infinite}
@@ -677,6 +688,8 @@ footer{border-top:1px solid var(--line);background:var(--bg2);padding:32px 0 26p
   </div>
 </footer>
 
+<canvas id="fxOverlay" aria-hidden="true"></canvas>
+
 <script>
 /* ============================================================
    КОНФИГ. Всё, что нужно поправить перед отправкой — здесь.
@@ -1091,18 +1104,25 @@ var Bot = (function(){
   }
   function alive(s){ return s === session; }
 
+  // Задержка «печатает…» пропорциональна длине текста: короткая реплика
+  // появляется быстрее, длинная — медленнее. Иначе диалог выглядит как рывок.
+  function typingDelay(html){
+    var text = String(html).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
+    return Math.min(1750, Math.max(650, 620 + text.length*9));
+  }
+
   async function say(html, delay, s){
     if(!alive(s)) return false;
     var t = document.createElement('div');
     t.className = 'typ'; t.innerHTML = '<i></i><i></i><i></i>';
     chat.appendChild(t); scroll();
-    await wait(delay || 720);
+    await wait(typingDelay(html));
     t.remove();
     if(!alive(s)) return false;
     var m = document.createElement('div');
     m.className = 'msg bot'; m.innerHTML = html;
     chat.appendChild(m); scroll();
-    await wait(180);
+    await wait(260);
     return alive(s);
   }
 
@@ -1123,29 +1143,39 @@ var Bot = (function(){
         if(o.acc) b.className = 'acc';
         b.addEventListener('click', function(){
           kb.querySelectorAll('button').forEach(function(x){ x.disabled = true; });
-          user(o.label); kb.remove();
-          resolve(alive(s) ? o.value : null);
+          user(o.label);
+          kb.remove();
+          // пауза «бот читает ответ», чтобы реакция не была мгновенной
+          setTimeout(function(){ resolve(alive(s) ? o.value : null); }, 320);
         });
         kb.appendChild(b);
       });
-      chat.appendChild(kb); scroll();
+      // кнопки не появляются в тот же кадр, что и сообщение
+      setTimeout(function(){
+        if(!alive(s)) return resolve(null);
+        chat.appendChild(kb); scroll();
+      }, 280);
     });
   }
 
-  function textInput(ph, validate, s){
+  function textInput(ph, validate, s, opts){
     return new Promise(function(resolve){
       if(!alive(s)) return resolve(null);
+      var prefix = (opts && opts.prefix) || '';
       inp.disabled = false; send.disabled = false;
-      inp.placeholder = ph; inp.focus();
+      inp.placeholder = ph; inp.value = prefix; inp.focus();
+      if(prefix) try { inp.setSelectionRange(prefix.length, prefix.length); } catch(e){}
       var done = function(){
         var v = inp.value.trim();
-        if(!v) return;
+        if(!v) return;                       // пусто — просто ждём ввода
+        // если есть префикс и в поле только он, отправлять нечего
+        if(prefix && v.replace(/\D/g,'') === prefix.replace(/\D/g,'')) return;
         if(validate && !validate(v)){
           var w = document.createElement('div');
           w.className = 'msg bot';
           w.innerHTML = 'Проверьте, пожалуйста: ' + validate.hint;
           chat.appendChild(w); scroll();
-          inp.value = ''; inp.focus();
+          inp.value = prefix; inp.focus();
           return;
         }
         inp.value=''; inp.disabled=true; send.disabled=true;
@@ -1156,6 +1186,14 @@ var Bot = (function(){
       send.onclick = done;
       inp.onkeydown = function(e){ if(e.key === 'Enter') done(); };
     });
+  }
+
+  // +7 900 000-00-00 → +7 (900) 000-00-00
+  function prettyPhone(v){
+    var d = String(v).replace(/\D/g,'');
+    if(d.length === 11 && d[0] === '7') d = d.slice(1);
+    if(d.length !== 10) return v;
+    return '+7 (' + d.slice(0,3) + ') ' + d.slice(3,6) + '-' + d.slice(6,8) + '-' + d.slice(8,10);
   }
 
   function resetInput(){
@@ -1183,12 +1221,28 @@ var Bot = (function(){
     el.className = 'rc';
     el.innerHTML = '<div class="rt">Бронь №'+num+'</div>'+
       '<div class="rl"><span>Имя</span><b>'+name+'</b></div>'+
-      '<div class="rl"><span>Телефон</span><b>'+phone+'</b></div>'+
+      '<div class="rl"><span>Телефон</span><b>'+prettyPhone(phone)+'</b></div>'+
       '<div class="rl"><span>Получение</span><b>'+when+'</b></div>'+
       '<div class="rl"><span>Сумма</span><b>'+money(total)+'</b></div>'+
       '<div class="rl"><span>Адрес</span><b>'+S.addr+'</b></div>'+
       '<div class="rl"><span>Действует</span><b>24 часа</b></div>';
     chat.appendChild(el); scroll();
+    celebrateAroundPhone();
+  }
+
+  // Финальный акцент: залп вокруг макета телефона в момент, когда бронь создана.
+  // Очаги ставим по краям, чтобы не закрывать карточку с ценами.
+  function celebrateAroundPhone(){
+    var ph = document.querySelector('.phone');
+    if(!ph || typeof FX === 'undefined' || !FX) return;
+    var r = ph.getBoundingClientRect();
+    var sc = Math.max(.8, Math.min(1.35, innerWidth/1200));
+    var pad = 46;
+    FX.fire([
+      {x: Math.max(50, r.left - pad),        y: r.top + r.height*0.18, s: sc},
+      {x: Math.min(innerWidth - 50, r.right + pad), y: r.top + r.height*0.34, s: sc*0.9},
+      {x: r.left + r.width*0.5,              y: Math.max(60, r.top - 24), s: sc*0.85}
+    ]);
   }
 
   async function faq(s){
@@ -1253,12 +1307,18 @@ var Bot = (function(){
 
     await say('Приятно, ' + name + '. Оставьте телефон — пришлём номер брони и напомним, если срок истекает.', 620, s);
     var phoneCheck = function(v){
-      var d = v.replace(/\D/g,'');
-      return d.length >= 10 && d.length <= 12;
+      var d = String(v).replace(/\D/g,'');
+      if(d.length === 10) return true;
+      return d.length === 11 && d.charAt(0) === '7';
     };
-    phoneCheck.hint = 'нужен телефон из 10–11 цифр, например +7 900 000-00-00.';
-    var phone = await textInput('+7 ___ ___-__-__', phoneCheck, s);
+    phoneCheck.hint = 'нужен номер из 10 цифр после +7, например 900 000-00-00.';
+    var phone = await textInput('900 000-00-00', phoneCheck, s, {prefix:'+7 '});
     if(!alive(s) || phone === null) return;
+
+    // нормализуем к 11 цифрам: 900… → 7900…
+    var pd = String(phone).replace(/\D/g,'');
+    if(pd.length === 10) pd = '7' + pd;
+    phone = '+' + pd;
 
     var num = Math.floor(1000 + Math.random()*9000);
     await say('Готово! Набор отложен для вас.', 640, s);
@@ -1333,7 +1393,80 @@ var Bot = (function(){
       t.scrollIntoView({behavior:'smooth', block:'start'});
     });
   });
+})();/* ============================================================
+   5. ФИНАЛЬНЫЙ ЗАЛП ПОВЕРХ СТРАНИЦЫ
+   Одноразовая анимация в момент создания брони: вспышка рядом
+   с макетом телефона. Отдельный canvas — не зависит от того,
+   виден ли титул и не прокручена ли страница.
+   ============================================================ */
+var FX = (function(){
+  var cv = document.getElementById('fxOverlay');
+  if(!cv) return { fire:function(){} };
+  var ctx = cv.getContext('2d');
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var W=0,H=0,dpr=1,parts=[],raf=null;
+  var RED='224,31,45', WARM='255,150,110', HOT='255,240,235';
+
+  function size(){
+    dpr = Math.min(devicePixelRatio||1, 2);
+    W = innerWidth; H = innerHeight;
+    cv.width = Math.floor(W*dpr); cv.height = Math.floor(H*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+
+  function burst(x,y,scale){
+    var n = Math.round(58*scale);
+    for(var i=0;i<n;i++){
+      // случайный угол и сильно разный разлёт — иначе получается ровное «кольцо»
+      var a = Math.random()*Math.PI*2;
+      var v = (0.55 + Math.random()*2.5) * scale;
+      parts.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,
+        life:1, decay:.0045+Math.random()*.010,
+        col: Math.random()<.32 ? WARM : RED,
+        w:1.1 + Math.random()*1.5});
+    }
+    parts.push({x:x,y:y,vx:0,vy:0,life:1,decay:.055,col:HOT,w:12});
+    parts.push({x:x,y:y,vx:0,vy:0,life:1,decay:.13,col:WARM,w:7});
+  }
+
+  function frame(){
+    raf = null;
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.clearRect(0,0,W,H);
+    ctx.globalCompositeOperation = 'lighter';
+    for(var j=parts.length-1;j>=0;j--){
+      var p = parts[j];
+      p.x += p.vx; p.y += p.vy; p.vy += .055; p.vx *= .986; p.vy *= .986;
+      p.life -= p.decay;
+      if(p.life <= 0){ parts.splice(j,1); continue; }
+      var r = p.w*(.4 + p.life*1.5);
+      if(p.life > .5){
+        ctx.strokeStyle = 'rgba('+p.col+','+(p.life*.22).toFixed(3)+')';
+        ctx.lineWidth = r*.85;
+        ctx.beginPath(); ctx.moveTo(p.x,p.y);
+        ctx.lineTo(p.x - p.vx*2.2, p.y - p.vy*2.2); ctx.stroke();
+      }
+      ctx.fillStyle = 'rgba('+p.col+','+(p.life*.9).toFixed(3)+')';
+      ctx.beginPath(); ctx.arc(p.x,p.y,r,0,6.283); ctx.fill();
+    }
+    if(parts.length) raf = requestAnimationFrame(frame);
+    else { cv.classList.remove('show'); ctx.clearRect(0,0,W,H); }
+  }
+
+  // points: [{x,y,s}] — несколько очагов, чтобы залп читался как салют
+  function fire(points){
+    if(reduce || !points || !points.length) return;
+    size();
+    cv.classList.add('show');
+    points.forEach(function(pt,i){
+      setTimeout(function(){ burst(pt.x, pt.y, pt.s || 1); }, i*180);
+    });
+    if(!raf) raf = requestAnimationFrame(frame);
+  }
+
+  return { fire:fire };
 })();
+
 </script>
 </body>
 </html>
