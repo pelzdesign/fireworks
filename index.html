@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#08080B">
-<title>Вас нет в первой десятке · для магазина на 8 Марта, 27</title>
+<title>Вас нет в первой десятке · разбор для магазина фейерверков</title>
 <!-- Временно закрыто от индексации: страница адресована конкретному магазину.
      После отправки заказчику эту строку можно удалить, если нужна как портфолио. -->
 <meta name="robots" content="noindex,nofollow">
@@ -114,6 +114,9 @@ h1{text-wrap:balance}
   color:var(--muted2);display:flex;flex-direction:column;align-items:center;gap:7px}
 .scroll-hint i{width:1px;height:22px;background:linear-gradient(var(--red),transparent);
   animation:pulse 2.2s ease-in-out infinite}
+/* на телефоне и низких экранах контент героя выше секции, и подсказка
+   оказывается поверх текста — убираем её совсем */
+@media(max-width:900px),(max-height:640px){.scroll-hint{display:none}}
 @keyframes pulse{0%,100%{opacity:.25}50%{opacity:1}}
 
 /* ---------- Экран 2: механика ---------- */
@@ -383,7 +386,7 @@ footer{border-top:1px solid var(--line);background:var(--bg2);padding:32px 0 26p
   </div>
 
   <div class="wrap hero-in">
-    <div class="eyebrow">Екатеринбург · 8 Марта, 27</div>
+    <div class="eyebrow">Екатеринбург · декабрь 2026</div>
 
     <h1>По запросу <span class="q">«салют Екатеринбург»</span><br class="dsk"> вас нет в первой десятке карт</h1>
 
@@ -614,7 +617,7 @@ footer{border-top:1px solid var(--line);background:var(--bg2);padding:32px 0 26p
         <p><b>Продажа — в магазине.</b> Пиротехника продаётся в торговых объектах,
         а не с доставкой на дом (ТР ТС 006/2011, Правила противопожарного режима
         № 1479). Поэтому онлайн-часть — это заказ и бронь, а оплата и выдача
-        происходят на 8 Марта, 27.</p>
+        происходят в магазине сети.</p>
         <p><b>Возраст.</b> Продажа с 16 лет, если производитель не указал более
         высокий возраст: при выдаче персонал проверяет документ.</p>
         <p><b>Сертификаты.</b> Вся продукция — бытовая пиротехника с сертификатами
@@ -697,7 +700,7 @@ footer{border-top:1px solid var(--line);background:var(--bg2);padding:32px 0 26p
 var CONFIG = {
   shop: {
     name: 'Большой Праздник',
-    addr: 'ул. 8 Марта, 27, офисы 1, 2',
+    where: 'в магазинах сети',        // точек в городе несколько — адрес не фиксируем
     hours: '10:00–21:00',
     phone: '+7 (343) 351-00-88'
   },
@@ -1224,7 +1227,7 @@ var Bot = (function(){
       '<div class="rl"><span>Телефон</span><b>'+prettyPhone(phone)+'</b></div>'+
       '<div class="rl"><span>Получение</span><b>'+when+'</b></div>'+
       '<div class="rl"><span>Сумма</span><b>'+money(total)+'</b></div>'+
-      '<div class="rl"><span>Адрес</span><b>'+S.addr+'</b></div>'+
+      '<div class="rl"><span>Где получить</span><b>уточним в подтверждении</b></div>'+
       '<div class="rl"><span>Действует</span><b>24 часа</b></div>';
     chat.appendChild(el); scroll();
     celebrateAroundPhone();
@@ -1255,7 +1258,7 @@ var Bot = (function(){
         {label:'Товар сертифицирован?', value:'c'},
         {label:'← Вернуться к брони', value:'x'}
       ], s);
-      if(q === 'd') await say('Пиротехнику продаём <b>в магазине</b>, на 8 Марта, 27 — с доставкой на дом нельзя. Онлайн можно отложить набор, чтобы он точно ждал вас к приезду.', 760, s);
+      if(q === 'd') await say('Пиротехнику продаём <b>в магазинах сети</b> — с доставкой на дом нельзя. Онлайн можно отложить набор, чтобы он точно ждал вас к приезду.', 760, s);
       if(q === 'w') await say('Нельзя запускать с балконов, крыш и в помещениях. Нужна открытая площадка вдали от построек и деревьев. Схему разрешённых мест в городе пришлём вместе с бронью.', 760, s);
       if(q === 'c') await say('Вся продукция — бытовая пиротехника с сертификатами соответствия. Копии покажем в магазине, данные о сертификате есть в карточке товара.', 760, s);
       if(q === 'x') more = false;
@@ -1324,7 +1327,7 @@ var Bot = (function(){
     await say('Готово! Набор отложен для вас.', 640, s);
     receipt(num, name, phone, when, total, s);
 
-    await say('<span class="sm">Оплата и выдача — по адресу ' + S.addr + ', ' + S.hours +
+    await say('<span class="sm">Оплата и выдача — ' + S.where + ', ' + S.hours +
       '. Продажа с 16 лет, при выдаче попросим документ. Запуск — только по инструкции, вне помещений.</span>', 460, s);
 
     await say('И последнее. Салют покупают раз в год — напомнить в <b>ноябре 2027</b>, когда откроется сезон? Пришлю этот же набор и цены.', 840, s);
@@ -1341,7 +1344,7 @@ var Bot = (function(){
       await say('Понял, не буду беспокоить. Бронь активна 24 часа.', 520, s);
     }
 
-    await say('Ждём вас: <b>' + S.addr + '</b>, ' + S.hours + '. Хорошего праздника! ✦', 620, s);
+    await say('Ждём вас ' + S.where + ', ' + S.hours + '. Адрес точки пришлём в подтверждении брони. Хорошего праздника! ✦', 620, s);
     await ask([{label:'↻ Пройти демо заново', value:'again'}], s);
   }
 
