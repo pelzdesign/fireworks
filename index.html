@@ -8,6 +8,7 @@
 <!-- Временно закрыто от индексации: страница адресована конкретному магазину.
      После отправки заказчику эту строку можно удалить, если нужна как портфолио. -->
 <meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/svg+xml" href="logo-mark.svg">
 <meta name="description" content="Проверка локального спроса для магазина фейерверков в Екатеринбурге: что видит покупатель за 15 минут до покупки и как это меняется за 10 дней.">
 <meta property="og:title" content="Вас нет в первой десятке карт по запросу «салют Екатеринбург»">
 <meta property="og:description" content="Разбор на живом примере: подбор салюта за 30 секунд, бронь без звонка. 10 дней, от 95 тыс.">
@@ -60,13 +61,9 @@ section{padding:64px 0;position:relative;border-top:1px solid var(--line)}
 .top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;
   padding:10px 18px;background:rgba(8,8,11,.86);backdrop-filter:blur(14px);
   border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:9px;text-decoration:none}
-.logo{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);
-  background:var(--bg2);overflow:hidden;flex-shrink:0}
-.logo svg,.logo img{width:100%;height:100%;display:block;object-fit:contain}
-.btxt b{display:block;font-size:10.5px;letter-spacing:.18em;font-weight:600;line-height:1.2}
-.btxt i{display:block;font-style:normal;font-size:8.5px;letter-spacing:.13em;
-  text-transform:uppercase;color:var(--muted2);margin-top:1px}
+.brand{display:flex;align-items:center;text-decoration:none;flex-shrink:0}
+.brand img{display:block;height:38px;width:auto;max-width:100%}
+@media(max-width:520px){.brand img{height:30px}}
 .tright{margin-left:auto;display:flex;align-items:center;gap:7px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;
   padding:9px 14px;border-radius:8px;font-family:var(--sans);font-size:12.5px;font-weight:500;
@@ -313,12 +310,9 @@ details .dbody b{color:var(--text);font-weight:500}
 /* ---------- Подвал: лого ---------- */
 footer{border-top:1px solid var(--line);background:var(--bg2);padding:32px 0 26px}
 .f-in{display:flex;flex-wrap:wrap;gap:22px;justify-content:space-between;align-items:flex-start}
-.fb{display:flex;gap:12px;align-items:flex-start;max-width:330px}
-.fb .logo{width:44px;height:44px;border-radius:11px}
-.fb b{display:block;font-size:12px;letter-spacing:.16em;font-weight:600}
-.fb i{display:block;font-style:normal;font-size:9.5px;letter-spacing:.12em;
-  text-transform:uppercase;color:var(--red-ink);margin-top:3px}
-.fb p{font-size:11.5px;color:var(--muted2);margin:8px 0 0;line-height:1.5}
+.fb{display:flex;flex-direction:column;gap:12px;max-width:340px}
+.fb img{display:block;height:54px;width:auto;max-width:100%}
+.fb p{font-size:11.5px;color:var(--muted2);margin:0;line-height:1.5}
 .fc a,.fc span{display:block;font-size:12px;color:var(--muted);text-decoration:none;
   padding:2px 0;transition:var(--tr)}
 .fc a:hover{color:var(--red-ink)}
@@ -344,22 +338,16 @@ footer{border-top:1px solid var(--line);background:var(--bg2);padding:32px 0 26p
 <body>
 
 <!-- ============================================================
-     СЛОТ ЛОГО PELZ DESIGN (шапка).
-     Заменить: положить рядом с index.html файл logo-pelz.svg.
-     Если файла нет — покажется встроенный знак, ничего не ломается.
+     ЛОГОТИП PELZ DESIGN.
+     В шапке — logo-compact.svg (марка + надпись, без слогана:
+     в 34 px слоган превращается в нечитаемую полоску).
+     В подвале — logo-full.svg (со слоганом, 54 px — читается).
+     Favicon — logo-mark.svg.
      ============================================================ -->
 <div class="bar" id="bar"></div>
 <header class="top">
-  <a class="brand" href="#hook" aria-label="Pelz Design">
-    <span class="logo">
-      <img src="logo-pelz.svg" alt="Pelz Design" onerror="this.remove();this.parentNode.classList.add('empty')">
-      <svg viewBox="0 0 96 96" aria-hidden="true" style="display:none">
-        <g fill="#F6F4F1"><rect x="28" y="22" width="13" height="52" rx="1.5"/>
-        <path d="M41 22h6.5a16 16 0 0 1 0 32H41v-9.5h6.5a6.5 6.5 0 0 0 0-13H41V22Z"/></g>
-        <circle cx="68" cy="66" r="6.5" fill="#E01F2D"/>
-      </svg>
-    </span>
-    <span class="btxt"><b>PELZ DESIGN</b><i>дизайн, который продаёт</i></span>
+  <a class="brand" href="#hook" aria-label="Pelz Design — дизайн для бизнеса">
+    <img src="logo-compact.svg" alt="Pelz Design" width="139" height="38">
   </a>
   <div class="tright">
     <a class="btn btn-solid btn-sm" href="#final">Написать</a>
@@ -659,20 +647,9 @@ footer{border-top:1px solid var(--line);background:var(--bg2);padding:32px 0 26p
   <div class="wrap">
     <div class="f-in">
       <div class="fb">
-        <span class="logo">
-          <img src="logo-pelz.svg" alt="Pelz Design" onerror="this.remove();this.parentNode.classList.add('empty')">
-          <svg viewBox="0 0 96 96" aria-hidden="true" style="display:none">
-            <g fill="#F6F4F1"><rect x="28" y="22" width="13" height="52" rx="1.5"/>
-            <path d="M41 22h6.5a16 16 0 0 1 0 32H41v-9.5h6.5a6.5 6.5 0 0 0 0-13H41V22Z"/></g>
-            <circle cx="68" cy="66" r="6.5" fill="#E01F2D"/>
-          </svg>
-        </span>
-        <div>
-          <b>PELZ DESIGN</b>
-          <i>дизайн, который продаёт</i>
-          <p>Полиграфия, соцсети, веб-дизайн и наружная реклама.
-            Делаю упаковку продукта, а не просто страницы.</p>
-        </div>
+        <img src="logo-full.svg" alt="Pelz Design — дизайн для бизнеса" width="197" height="54">
+        <p>Полиграфия, соцсети, веб-дизайн и наружная реклама.
+          Делаю упаковку продукта, а не просто страницы.</p>
       </div>
 
       <div class="fc">

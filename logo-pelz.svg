@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Pelz Design">
-  <title>Pelz Design</title>
-  <!-- Знак-заглушка. Замените файл logo-pelz.svg своим логотипом (квадратным, 1:1). -->
-  <g fill="#F6F4F1">
-    <rect x="28" y="22" width="13" height="52" rx="1.5"/>
-    <path d="M41 22h6.5a16 16 0 0 1 0 32H41v-9.5h6.5a6.5 6.5 0 0 0 0-13H41V22Z"/>
-  </g>
-  <circle cx="68" cy="66" r="6.5" fill="#E01F2D"/>
-</svg>
